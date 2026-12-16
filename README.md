@@ -61,6 +61,18 @@ Each guide's full source also lives in this repository under `guides/`:
 - `guides/entry-level-dev-survival-guide`: Entry-Level Dev Survival Guide (from the standalone entry-level-dev-survival-guide repo)
 - `guides/go-modular-monolith-guide`: Go Modular Monolith Architecture (from the standalone go-modular-monolith-guide repo)
 
+Every guide folder holds the guide itself (`README.md`), a `LICENSE`, a `.gitignore` and a `requirements.txt`. Only `guides/48gb-vram-llm-guide` has code: `benchmarks/run_benchmark.py` and `examples/compare_quant_quality.py`, which need `llama-cpp-python>=0.3.0` (see its `requirements.txt`). As committed, both scripts still have Markdown code-fence lines at the top and bottom, which must be removed before they run.
+
+The rest of the repository:
+
+- `index.html`: the landing page for GitHub Pages, a static page with the same guide list and totals as this README
+- `scripts/scan_demand.py`: the demand scanner described below
+- `.github/workflows/scan-demand.yml`: the workflow that runs the scanner
+- `CONTRIBUTING.md`: how to contribute data, fixes and topic ideas
+- `requirements.txt`: empty apart from a comment; the scanner uses only the Python standard library
+
+The guide count and the data point totals appear in this README, in `index.html` and in the repository description, and are kept in step by hand.
+
 ---
 
 ## How These Guides Are Made
@@ -71,6 +83,20 @@ Each guide's full source also lives in this repository under `guides/`:
 4. **Quality check**: Community citations are verified against source threads
 
 The result: guides that contain information you can't get by just asking ChatGPT, because the value comes from aggregated real-world experience.
+
+### What is automated in this repository
+
+Of the steps above, only demand scanning has code here, and it covers Reddit only:
+
+```
+python3 scripts/scan_demand.py
+```
+
+The script reads the week's top posts of eight subreddits (LocalLLaMA, webdev, devops, python, nextjs, golang, rust, kubernetes), keeps posts with at least 20 comments and a score of at least 15, drops titles that match a topic an existing guide already covers, and writes the five with the most comments to `/tmp/issue_body.md`. It needs no packages and no credentials.
+
+`.github/workflows/scan-demand.yml` runs the script with Python 3.12 every Monday at 09:00 UTC, or on manual dispatch, and opens an issue labelled `demand-signal` when the scan finds something.
+
+The data harvesting, guide generation and citation check are not part of this repository.
 
 ## Contributing
 
